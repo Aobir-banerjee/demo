@@ -1,202 +1,253 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Single Song Showcase</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Retro Radio — Single / Queue</title>
   <style>
-    body {
-      margin: 0;
-      padding: 0;
-      background: #f2e9e1;
-      font-family: "Courier New", monospace;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      color: #333;
-      background-image: linear-gradient(135deg, #f5e6d3 25%, #e9d3b8 25%, #e9d3b8 50%, #f5e6d3 50%, #f5e6d3 75%, #e9d3b8 75%, #e9d3b8 100%);
-      background-size: 10px 10px;
+    :root{
+      --bg1:#f4e7db; --panel:#fff8f0; --accent:#b08d72; --dark:#2f2620; --muted:#a08972;
+    }
+    *{box-sizing:border-box; margin:0; padding:0}
+
+    body{
+      padding:24px; font-family:'Courier New', monospace;
+      background:linear-gradient(180deg,var(--bg1),#efe0cf);
+      color:var(--dark);
+      display:flex; justify-content:center; align-items:flex-start;
+      min-height:100vh;
     }
 
-    .player-container {
-      margin-top: 60px;
-      background: #fff8f0;
-      padding: 30px;
-      border-radius: 20px;
-      width: 90%;
-      max-width: 380px;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.25);
-      text-align: center;
-      border: 4px solid #b79a84;
-      background-image: linear-gradient(180deg, #fffdf8 0%, #f8ecdd 100%);
+    .wrap{width:100%; max-width:860px;}
+
+    /* RADIO BOX */
+    .radio{
+      width:100%;
+      background:var(--panel);
+      border:4px solid var(--accent);
+      border-radius:16px;
+      padding:20px;
+      display:flex;
+      gap:20px;
+      align-items:center;
+      box-shadow:0 10px 30px rgba(0,0,0,0.12);
+      position:relative;
     }
 
-    h1 {
-      font-size: 1.6rem;
-      margin-bottom: 20px;
+    .on-air{
+      position:absolute; right:12px; top:12px;
+      background:#d80000; color:#fff;
+      padding:4px 8px; border-radius:6px;
+      font-weight:700; font-size:11px;
+      box-shadow:0 0 12px rgba(216,0,0,0.6);
     }
 
-    .controls {
-      display: flex;
-      justify-content: center;
-      gap: 15px;
-      align-items: center;
-      margin-top: 15px;
+    .album{flex:0 0 clamp(120px,28vw,180px);} /* auto scale */
+    .album img{
+      width:100%; border-radius:10px;
+      border:3px solid var(--accent);
+      display:block;
     }
 
-    button {
-      background: #f7d9c4;
-      border: 2px solid #b78e74;
-      padding: 10px 14px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-size: 1rem;
-      transition: 0.2s;
+    .controls{
+      flex:1; display:flex; flex-direction:column;
+      gap:14px; min-width:0;
     }
 
-    button:hover {
-      background: #ecc3a8;
+    .title{font-size:clamp(1.1rem,2.5vw,1.45rem);}
+
+    .time-row{display:flex; gap:10px; align-items:center; width:100%;}
+    .time{font-size:0.9rem; color:var(--muted); white-space:nowrap;}
+
+    input[type=range]{
+      -webkit-appearance:none; appearance:none;
+      height:8px; border-radius:6px;
+      width:100%; flex:1;
+      background:repeating-linear-gradient(90deg,#c6b69d 0 6px,#d8c9b3 6px 12px);
+    }
+    input[type=range]::-webkit-slider-thumb{
+      -webkit-appearance:none; width:16px; height:16px; border-radius:50%;
+      background:var(--dark); border:2px solid #fff;
     }
 
-    .timeline {
-      width: 100%;
-      margin-top: 15px;
+    .btn-row{
+      display:flex; gap:12px; align-items:center; justify-content:center;
+    }
+    .btn{
+      background:var(--panel); border:2px solid var(--accent);
+      padding:10px 12px; border-radius:10px;
+      cursor:pointer; font-size:1.05rem;
+      box-shadow:0 4px 0 rgba(0,0,0,0.06);
+    }
+    .btn:active{transform:translateY(1px)}
+
+    .volume-row{display:flex; gap:10px; align-items:center; width:100%;}
+    .volume-row label{font-size:0.85rem; color:var(--muted);}
+
+    /* Playlist */
+    .playlist{
+      margin-top:18px; background:var(--panel);
+      border:3px solid var(--accent);
+      padding:12px; border-radius:12px;
+      width:100%;
+    }
+    .plist-item{
+      display:flex; gap:10px; align-items:center;
+      padding:8px; border-radius:8px;
+      cursor:pointer;
+    }
+    .plist-item:hover{background:rgba(176,141,114,0.06)}
+    .plist-thumb{
+      width:50px; height:50px;
+      border-radius:6px; border:2px solid var(--accent);
+      overflow:hidden;
+    }
+    .plist-thumb img{width:100%; height:100%; object-fit:cover}
+    .plist-meta{font-size:0.95rem;}
+
+    /* Stories */
+    .stories{
+      margin-top:18px;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+      width:100%;
+    }
+    .story{
+      background:#fff; border:2px dashed var(--accent);
+      border-radius:10px; padding:12px;
+      min-height:90px;
     }
 
-    input[type="range"] {
-      width: 100%;
+    /* RESPONSIVE FIX — OPTION B */
+
+    /* 720px → Keep desktop layout, just shrink */
+    @media(max-width:720px){
+      body{padding:12px}
+      .radio{padding:14px; gap:14px;}
+      .album{flex:0 0 clamp(110px,32vw,150px);} /* smaller */
+      .btn{padding:8px 10px}
+      .plist-thumb{width:46px; height:46px}
     }
 
-    .reviews {
-      margin-top: 50px;
-      width: 90%;
-      max-width: 600px;
-      display: grid;
-      gap: 20px;
-    }
-
-    .review-box {
-      background: #fff;
-      border-radius: 15px;
-      padding: 20px;
-      border: 3px dashed #b59f8a;
-      min-height: 120px;
-    }
-
-    @media (max-width: 480px) {
-      h1 { font-size: 1.2rem; }
-      button { padding: 6px 10px; font-size: 0.9rem; }
-
-      .player-container {
-        padding: 20px;
+    /* < 350px → switch to stacked layout */
+    @media(max-width:350px){
+      .radio{
+        flex-direction:column;
+        align-items:center;
+        text-align:center;
       }
-
-      .playlist {
-        width: 95% !important;
-        padding: 12px !important;
-      }
-
-      #playlistItems div {
-        font-size: 0.9rem !important;
-        padding: 5px !important;
-      }
-    }
-      button { padding: 8px 12px; }
+      .controls{width:100%; align-items:center;}
+      .time-row{flex-direction:column; gap:6px;}
+      .volume-row{flex-direction:column; gap:6px;}
+      .stories{grid-template-columns:1fr;} /* stack */
     }
   </style>
 </head>
 <body>
+  <div class="wrap">
 
-  <div class="radio-box" style="margin-top:20px; background:#fdf4e7; width:95%; max-width:700px; border-radius:20px; padding:20px; border:5px solid #b08d72; box-shadow:0 6px 20px rgba(0,0,0,0.25); display:flex; flex-wrap:wrap; gap:20px;">
+    <div class="radio" role="region" aria-label="Retro radio player">
+      <div class="on-air">ON AIR</div>
 
-    <div class="album-side" style="flex:1 1 200px; display:flex; justify-content:center; align-items:center;">
-      <img src="cover.jpg" alt="Album Cover" style="width:100%; max-width:220px; border-radius:15px; border:4px solid #b08d72;" />
-    </div>
-
-    <div class="control-side" style="flex:2 1 300px; display:flex; flex-direction:column; gap:15px; justify-content:center;">
-      <h1 id="songTitle" style="margin:0; font-size:1.6rem; text-align:left;">Song Title Here</h1>
-
-      <audio id="audio" src="song.mp3"></audio>
-
-      <input class="timeline" type="range" id="timeline" value="0" style="width:100%;" />
-
-      <div class="controls" style="display:flex; gap:10px; align-items:center;">
-        <button id="back">⏮️</button>
-        <button id="play">▶️</button>
-        <button id="forward">⏭️</button>
+      <div class="album">
+        <img id="coverImg" src="cover.jpg" alt="Album cover">
       </div>
 
-      <div class="knob-container" style="display:flex; align-items:center; gap:10px;">
-        <label style="font-size:0.9rem;">Volume</label>
-        <div class="knob" id="volumeKnob" style="width:50px; height:50px; border-radius:50%; background:#e8d8c3; border:4px solid #b08d72; position:relative;"></div>
+      <div class="controls">
+        <h2 id="songTitle" class="title">Song Title Here</h2>
+
+        <div class="time-row">
+          <input id="timeline" type="range" min="0" max="100" value="0">
+          <div class="time"><span id="curTime">0:00</span> / <span id="durTime">0:00</span></div>
+        </div>
+
+        <div class="btn-row">
+          <button id="prev" class="btn">⏮️</button>
+          <button id="playPause" class="btn">▶️</button>
+          <button id="next" class="btn">⏭️</button>
+        </div>
+
+        <div class="volume-row">
+          <label for="volume">Volume</label>
+          <input id="volume" type="range" min="0" max="1" step="0.01" value="1">
+        </div>
+
       </div>
     </div>
-  </div>
 
-  <div class="playlist" style="margin-top:30px; background:#fff8f0; padding:20px; width:95%; max-width:700px; border-radius:15px; border:3px solid #b08d72;">
-    <h3 style="margin:0 0 15px 0; font-size:1.2rem;">🎵 Playlist Queue</h3>
-    <div id="playlistItems" style="display:flex; flex-direction:column; gap:10px;"></div>
-  </div>
+    <div class="playlist">
+      <div style="font-weight:700; margin-bottom:8px">Playlist Queue</div>
+      <div id="playlistItems"></div>
+    </div>
 
-  <section class="reviews" style="margin-top:30px; width:95%; max-width:700px; display:grid; gap:20px;">
-    <div class="review-box" style="background:#fff; border-radius:15px; padding:20px; border:3px dashed #b08d72; min-height:120px;">Write the backstory of the song here...</div>
-    <div class="review-box" style="background:#fff; border-radius:15px; padding:20px; border:3px dashed #b08d72; min-height:120px;">More details or emotions behind the track here...</div>
-  </section>
+    <div class="stories">
+      <div class="story" id="about">About the song...</div>
+      <div class="story" id="behind">Behind the scenes...</div>
+    </div>
+
+    <audio id="audio" preload="metadata"></audio>
+  </div>
 
 <script>
-const songs = [
-  { title:"Purbo", src:"Purbo (Audio).mp3", cover:"2.jpg", story1:"Story 1...", story2:"Story 2..." },
-  { title:"Second Song", src:"song2.mp3", cover:"cover2.jpg", story1:"Story A...", story2:"Story B..." }
-];
+  const songs=[
+    {title:'Purbo',src:'Purbo (Audio).mp3',cover:'2.jpg',about:'About this song...',behind:'Behind the scenes...'},
+    {title:'Second Song',src:'song2.mp3',cover:'cover2.jpg',about:'About second...',behind:'Behind details...'}
+  ];
 
-let currentIndex = 0;
-const audio = document.getElementById('audio');
-const playBtn = document.getElementById('play');
-const backBtn = document.getElementById('back');
-const fwdBtn = document.getElementById('forward');
-const timeline = document.getElementById('timeline');
-const knob = document.getElementById('volumeKnob');
-const titleText = document.getElementById('songTitle');
-const albumImg = document.querySelector('.album-side img');
-const storyBoxes = document.querySelectorAll('.review-box');
-const playlistItems = document.getElementById('playlistItems');
+  const audio=document.getElementById('audio');
+  const playPause=document.getElementById('playPause');
+  const prevBtn=document.getElementById('prev');
+  const nextBtn=document.getElementById('next');
+  const timeline=document.getElementById('timeline');
+  const volume=document.getElementById('volume');
+  const coverImg=document.getElementById('coverImg');
+  const titleEl=document.getElementById('songTitle');
+  const playlistItems=document.getElementById('playlistItems');
+  const aboutEl=document.getElementById('about');
+  const behindEl=document.getElementById('behind');
+  const curTime=document.getElementById('curTime');
+  const durTime=document.getElementById('durTime');
 
-function loadSong(index) {
-  const s = songs[index];
-  audio.src = s.src;
-  albumImg.src = s.cover;
-  titleText.textContent = s.title;
-  storyBoxes[0].textContent = s.story1;
-  storyBoxes[1].textContent = s.story2;
-  audio.play();
-  playBtn.textContent = '⏸️';
-}
+  let index=0,isSeeking=false;
+  const toTime=t=>!t||isNaN(t)?'0:00':`${Math.floor(t/60)}:${Math.floor(t%60).toString().padStart(2,'0')}`;
 
-songs.forEach((song, i)=>{
-  const item = document.createElement('div');
-  item.textContent = song.title;
-  item.style.cssText = "padding:10px; border:2px solid #b08d72; border-radius:10px; cursor:pointer; background:#fff;";
-  item.onclick = ()=>{ currentIndex = i; loadSong(i); };
-  playlistItems.appendChild(item);
-});
+  function load(i){
+    index=i; const s=songs[i];
+    audio.src=s.src; coverImg.src=s.cover;
+    titleEl.textContent=s.title;
+    aboutEl.textContent=s.about;
+    behindEl.textContent=s.behind;
+    highlight(); audio.load(); audio.play().then(()=>playPause.textContent='⏸️').catch(()=>playPause.textContent='▶️');
+  }
 
-playBtn.addEventListener('click',()=>{
-  if(audio.paused){ audio.play(); playBtn.textContent='⏸️'; }
-  else{ audio.pause(); playBtn.textContent='▶️'; }
-});
+  function highlight(){
+    [...playlistItems.children].forEach((c,idx)=>c.style.background=idx===index?'rgba(176,141,114,0.10)':'transparent');
+  }
 
-audio.addEventListener('timeupdate',()=>{ timeline.value = (audio.currentTime/audio.duration)*100; });
-timeline.addEventListener('input',()=>{ audio.currentTime = (timeline.value/100)*audio.duration; });
-audio.addEventListener('ended',()=>{ currentIndex=(currentIndex+1)%songs.length; loadSong(currentIndex); });
+  songs.forEach((s,i)=>{
+    const item=document.createElement('div'); item.className='plist-item';
+    item.innerHTML=`<div class="plist-thumb"><img src="${s.cover}"></div><div class="plist-meta">${s.title}</div>`;
+    item.onclick=()=>load(i);
+    playlistItems.appendChild(item);
+  });
 
-// Volume knob
-let angle = 0;
-knob.addEventListener('mousedown', startRotate);
-function startRotate(e){ document.addEventListener('mousemove', rotate); document.addEventListener('mouseup', stopRotate); }
-function rotate(e){ angle = Math.min(270, Math.max(0, angle + e.movementY * -1)); knob.style.transform = `rotate(${angle}deg)`; audio.volume = angle/270; }
-function stopRotate(){ document.removeEventListener('mousemove', rotate); }
+  audio.addEventListener('loadedmetadata',()=>{timeline.value=0; durTime.textContent=toTime(audio.duration);} );
+  audio.addEventListener('timeupdate',()=>{
+    if(!isSeeking) timeline.value=(audio.currentTime/audio.duration)*100||0;
+    curTime.textContent=toTime(audio.currentTime);
+  });
 
-loadSong(0);
+  timeline.oninput=e=>{isSeeking=true; curTime.textContent=toTime((e.target.value/100)*audio.duration)};
+  timeline.onchange=e=>{audio.currentTime=(e.target.value/100)*audio.duration; isSeeking=false;};
+
+  playPause.onclick=()=>audio.paused?(audio.play(),playPause.textContent='⏸️'):(audio.pause(),playPause.textContent='▶️');
+  prevBtn.onclick=()=>load((index-1+songs.length)%songs.length);
+  nextBtn.onclick=()=>load((index+1)%songs.length);
+  audio.onended=()=>nextBtn.click();
+  volume.oninput=e=>audio.volume=e.target.value;
+
+  load(0);
 </script>
 
 </body>
